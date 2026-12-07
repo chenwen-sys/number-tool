@@ -219,6 +219,18 @@
   .group-tip { font-size: 12px; color: #9ca3af; margin-bottom: 14px; line-height: 1.7; }
   .group-row { margin-bottom: 12px; }
   .group-row-label { font-size: 12px; color: #9ca3af; margin-bottom: 5px; }
+  .group-row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+  .group-row-head .group-row-label { margin-bottom: 0; }
+  .order-toggle {
+    padding: 4px 8px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #2563eb;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  @media (hover: hover) { .order-toggle:hover { border-color: #93c5fd; background: #eff6ff; } }
   .group-grid { display: grid; gap: 7px; }
   .group-btn {
     padding: 8px 4px;
@@ -360,7 +372,7 @@
         <span>去除选中数字</span>
         <button class="modal-close" id="modalClose" type="button">×</button>
       </div>
-      <div class="modal-group-label">01开始 ～ 12开始</div>
+      <div class="modal-group-label" id="modalStartLabel">01开始 ～ 12开始</div>
       <div class="modal-grid modal-start-grid" id="modalStartGrid"></div>
       <div class="modal-group-label">01 ～ 49</div>
       <div class="modal-grid modal-num-grid" id="modalNumGrid"></div>
@@ -684,6 +696,13 @@
     var modalOverlay = document.getElementById('removeModal');
     var removeSet = new Set();
     var modalBtns = [];
+    var zodiacOrder = '鼠牛虎兔龙蛇马羊猴鸡狗猪';
+    var startZodiacs = '马蛇龙兔虎牛鼠猪狗鸡猴羊';
+    var useZodiacOrder = false;
+    var startBtns = [];
+    var modalStartBtns = [];
+    var startLabel;
+    var orderToggle;
 
     // 分组定义（与配置.txt 一致）
     var GROUP_ROWS = [
@@ -693,7 +712,7 @@
         items: range(1, 12).map(function (s) {
           var nums = [];
           for (var v = s; v <= 49; v += 12) { nums.push(v); }
-          return { name: fmt(s) + '开始', nums: nums };
+          return { name: fmt(s) + '开始', zodiac: startZodiacs.charAt(s - 1), nums: nums };
         })
       },
       {
@@ -791,7 +810,7 @@
     ];
 
     // 构建分组按钮
-    GROUP_ROWS.forEach(function (row) {
+    GROUP_ROWS.forEach(function (row, rowIndex) {
       var wrap = document.createElement('div');
       wrap.className = 'group-row';
       var label = document.createElement('div');
@@ -820,9 +839,28 @@
           refreshDisplay();
         });
         btn.nums = item.nums;
+        if (rowIndex === 0) { startBtns.push({ btn: btn, item: item }); }
         grid.appendChild(btn);
       });
-      wrap.appendChild(label);
+      if (rowIndex === 0) {
+        startLabel = label;
+        var head = document.createElement('div');
+        head.className = 'group-row-head';
+        orderToggle = document.createElement('button');
+        orderToggle.type = 'button';
+        orderToggle.className = 'order-toggle';
+        orderToggle.textContent = '切换为生肖顺序';
+        orderToggle.setAttribute('aria-pressed', 'false');
+        orderToggle.addEventListener('click', function () {
+          useZodiacOrder = !useZodiacOrder;
+          syncStartOrder();
+        });
+        head.appendChild(label);
+        head.appendChild(orderToggle);
+        wrap.appendChild(head);
+      } else {
+        wrap.appendChild(label);
+      }
       wrap.appendChild(grid);
       groupArea.appendChild(wrap);
     });
@@ -914,8 +952,32 @@
 
     var startGrid = document.getElementById('modalStartGrid');
     GROUP_ROWS[0].items.forEach(function (item) {
-      makeModalBtn(startGrid, item.name, item.nums);
+      var btn = makeModalBtn(startGrid, item.name, item.nums);
+      modalStartBtns.push({ btn: btn, item: item });
     });
+
+    // 移动原按钮以保留选中状态及号码绑定，两处共用同一排序开关
+    function syncStartOrder() {
+      [startBtns, modalStartBtns].forEach(function (entries) {
+        var ordered = entries.slice();
+        if (useZodiacOrder) {
+          ordered.sort(function (a, b) {
+            return zodiacOrder.indexOf(a.item.zodiac) - zodiacOrder.indexOf(b.item.zodiac);
+          });
+        }
+        ordered.forEach(function (entry) {
+          entry.btn.textContent = useZodiacOrder ? entry.item.zodiac : entry.item.name;
+          entry.btn.title = entry.item.zodiac + ' / ' + entry.item.name;
+          entry.btn.parentNode.appendChild(entry.btn);
+        });
+      });
+      var label = useZodiacOrder ? '生肖（鼠 ～ 猪）' : GROUP_ROWS[0].label;
+      startLabel.textContent = label;
+      document.getElementById('modalStartLabel').textContent = label;
+      orderToggle.textContent = useZodiacOrder ? '切换为号码顺序' : '切换为生肖顺序';
+      orderToggle.setAttribute('aria-pressed', String(useZodiacOrder));
+    }
+    syncStartOrder();
     var numGrid = document.getElementById('modalNumGrid');
     range(1, 49).forEach(function (n) {
       makeModalBtn(numGrid, fmt(n), [n]);
