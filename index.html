@@ -447,9 +447,6 @@
       clearBtn.type = 'button';
       clearBtn.title = '清空该输入框';
       clearBtn.textContent = '清';
-      clearBtn.addEventListener('click', function () {
-        input.value = '';
-      });
       var removeBtn = document.createElement('button');
       removeBtn.className = 'remove-btn';
       removeBtn.type = 'button';
@@ -464,6 +461,12 @@
       row.appendChild(removeBtn);
       return row;
     }
+
+    inputList.addEventListener('click', function (event) {
+      var clearBtn = event.target.closest('.clear-input-btn');
+      if (!clearBtn || !inputList.contains(clearBtn)) { return; }
+      clearBtn.closest('.input-row').querySelector('textarea').value = '';
+    });
 
     // 第一个输入框固定保留：其 × 占位隐形（保持宽度一致）但不显示；其余框在多于一个时显示
     function updateRemoveButtons() {
