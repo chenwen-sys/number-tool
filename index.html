@@ -6,6 +6,8 @@
 <title>01-49 数字工具</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  button:focus { outline: none; }
+  button:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
   body {
     font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
     background: linear-gradient(135deg, #eef2f7 0%, #e3eaf3 100%);
@@ -39,7 +41,7 @@
     margin-bottom: -1px;
     transition: color .15s;
   }
-  .tab-btn:hover { color: #2563eb; }
+  @media (hover: hover) { .tab-btn:hover { color: #2563eb; } }
   .tab-btn.active { color: #2563eb; font-weight: 600; border-bottom-color: #2563eb; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
@@ -72,7 +74,7 @@
     line-height: 1;
     cursor: pointer;
   }
-  .remove-btn:hover { color: #ef4444; border-color: #fca5a5; background: #fef2f2; }
+  @media (hover: hover) { .remove-btn:hover { color: #ef4444; border-color: #fca5a5; background: #fef2f2; } }
   .clear-input-btn {
     flex: none;
     width: 40px;
@@ -83,7 +85,7 @@
     font-size: 13px;
     cursor: pointer;
   }
-  .clear-input-btn:hover { color: #2563eb; border-color: #93c5fd; background: #eff6ff; }
+  @media (hover: hover) { .clear-input-btn:hover { color: #2563eb; border-color: #93c5fd; background: #eff6ff; } }
   #addBtn {
     display: inline-block;
     margin: 4px 0 20px;
@@ -95,7 +97,7 @@
     cursor: pointer;
     font-size: 14px;
   }
-  #addBtn:hover { background: #dbeafe; }
+  @media (hover: hover) { #addBtn:hover { background: #dbeafe; } }
   #clearInputsBtn {
     display: inline-block;
     margin: 4px 0 20px 8px;
@@ -107,7 +109,7 @@
     cursor: pointer;
     font-size: 14px;
   }
-  #clearInputsBtn:hover { background: #fee2e2; }
+  @media (hover: hover) { #clearInputsBtn:hover { background: #fee2e2; } }
   .actions { display: flex; gap: 12px; }
   .actions .btn {
     flex: 1;
@@ -120,7 +122,7 @@
     cursor: pointer;
     transition: filter .15s;
   }
-  .actions .btn:hover { filter: brightness(.93); }
+  @media (hover: hover) { .actions .btn:hover { filter: brightness(.93); } }
   #intersectBtn { background: #2563eb; }
   #unionBtn { background: #7c3aed; }
   #commonBtn { background: #ea580c; }
@@ -141,7 +143,7 @@
     cursor: pointer;
     transition: background .15s, border-color .15s, color .15s;
   }
-  #copyBtn:hover { background: #f3f4f6; border-color: #9ca3af; }
+  @media (hover: hover) { #copyBtn:hover { background: #f3f4f6; border-color: #9ca3af; } }
   #copyBtn.copied { color: #0d9488; border-color: #99f6e4; background: #f0fdfa; }
   #result .nums {
     background: #f8fafc;
@@ -177,6 +179,24 @@
     overflow-y: auto;
   }
   .display-value.placeholder { color: #9ca3af; font-size: 14px; }
+  .remove-box {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .remove-box-info { font-size: 12px; color: #dc2626; margin-bottom: 4px; }
+  .remove-box-value {
+    font-size: 14px;
+    line-height: 1.7;
+    word-break: break-all;
+    font-variant-numeric: tabular-nums;
+    color: #b91c1c;
+    height: 66px;
+    overflow-y: auto;
+  }
+  .remove-box-value.placeholder { color: #f87171; font-size: 13px; }
   .display-actions { display: flex; gap: 10px; margin-bottom: 16px; }
   .display-actions button {
     flex: 1;
@@ -190,10 +210,12 @@
     color: #374151;
     transition: all .15s;
   }
-  #clearBtn:hover { border-color: #fca5a5; color: #ef4444; background: #fef2f2; }
-  #copyGroupBtn:hover { border-color: #93c5fd; color: #2563eb; background: #eff6ff; }
+  @media (hover: hover) {
+    #clearBtn:hover { border-color: #fca5a5; color: #ef4444; background: #fef2f2; }
+    #copyGroupBtn:hover { border-color: #93c5fd; color: #2563eb; background: #eff6ff; }
+    #removeBtn:hover { border-color: #fdba74; color: #ea580c; background: #fff7ed; }
+  }
   #copyGroupBtn.copied { border-color: #99f6e4; color: #0d9488; background: #f0fdfa; }
-  #removeBtn:hover { border-color: #fdba74; color: #ea580c; background: #fff7ed; }
   .group-tip { font-size: 12px; color: #9ca3af; margin-bottom: 14px; line-height: 1.7; }
   .group-row { margin-bottom: 12px; }
   .group-row-label { font-size: 12px; color: #9ca3af; margin-bottom: 5px; }
@@ -208,7 +230,7 @@
     cursor: pointer;
     transition: all .12s;
   }
-  .group-btn:hover { border-color: #93c5fd; color: #2563eb; }
+  @media (hover: hover) { .group-btn:hover { border-color: #93c5fd; color: #2563eb; } }
   .group-btn.active { background: #2563eb; border-color: #2563eb; color: #ffffff; font-weight: 600; }
 
   /* 去除弹窗 */
@@ -250,12 +272,12 @@
     cursor: pointer;
     line-height: 1;
   }
-  .modal-close:hover { color: #374151; }
+  @media (hover: hover) { .modal-close:hover { color: #374151; } }
   .modal-group-label { font-size: 12px; color: #9ca3af; margin: 10px 0 5px; }
   .modal-grid { display: grid; gap: 7px; }
   .modal-start-grid { grid-template-columns: repeat(6, 1fr); }
   .modal-num-grid { grid-template-columns: repeat(7, 1fr); }
-  .modal-grid .group-btn:hover { border-color: #fca5a5; color: #dc2626; }
+  @media (hover: hover) { .modal-grid .group-btn:hover { border-color: #fca5a5; color: #dc2626; } }
   .modal-grid .group-btn.active { background: #dc2626; border-color: #dc2626; color: #ffffff; }
   .modal-foot { margin-top: 16px; display: flex; justify-content: flex-end; }
   .modal-clear-btn {
@@ -268,7 +290,7 @@
     cursor: pointer;
     transition: all .15s;
   }
-  .modal-clear-btn:hover { border-color: #fca5a5; color: #ef4444; }
+  @media (hover: hover) { .modal-clear-btn:hover { border-color: #fca5a5; color: #ef4444; } }
 </style>
 </head>
 <body>
@@ -316,6 +338,10 @@
       <div class="display-box">
         <div class="display-info" id="displayInfo">共 0 个</div>
         <div class="display-value placeholder" id="displayValue">请选择分组</div>
+      </div>
+      <div class="remove-box">
+        <div class="remove-box-info" id="removeBoxInfo">已去除 0 个</div>
+        <div class="remove-box-value placeholder" id="removeBoxValue">未去除任何号码</div>
       </div>
       <div class="display-actions">
         <button id="clearBtn" type="button">清空</button>
@@ -649,6 +675,8 @@
   (function () {
     var displayInfo = document.getElementById('displayInfo');
     var displayValue = document.getElementById('displayValue');
+    var removeBoxInfo = document.getElementById('removeBoxInfo');
+    var removeBoxValue = document.getElementById('removeBoxValue');
     var groupArea = document.getElementById('groupArea');
     var modalOverlay = document.getElementById('removeModal');
     var removeSet = new Set();
@@ -815,6 +843,16 @@
     }
 
     function refreshDisplay() {
+      // 更新去除号码展示框（实时同步去除集合）
+      if (removeSet.size === 0) {
+        removeBoxInfo.textContent = '已去除 0 个';
+        removeBoxValue.textContent = '未去除任何号码';
+        removeBoxValue.classList.add('placeholder');
+      } else {
+        removeBoxInfo.textContent = '已去除 ' + removeSet.size + ' 个';
+        removeBoxValue.textContent = formatList(removeSet);
+        removeBoxValue.classList.remove('placeholder');
+      }
       var base = currentBaseResult();
       if (base === null) {
         displayInfo.textContent = '共 0 个';
@@ -837,6 +875,7 @@
 
     // 清空：整个页面恢复最初状态
     document.getElementById('clearBtn').addEventListener('click', function () {
+      this.blur();
       groupArea.querySelectorAll('.group-btn.active').forEach(function (b) { b.classList.remove('active'); });
       modalBtns.forEach(function (b) { b.classList.remove('active'); });
       removeSet.clear();

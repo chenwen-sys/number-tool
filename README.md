@@ -41,9 +41,12 @@ number-tool/
 
 ### 4.1 顶部展示区
 
-- 浅灰底圆角框，包含：
+- 浅灰底圆角框（结果展示区），包含：
   - 信息行：`共 N 个`
   - 数值区：**固定高度 180px**，`overflow-y: auto`（内容多时内部滚动，外部框不变化）；无选择时显示占位文案「请选择分组」（灰色小字）
+- 结果展示区下方另有「已去除号码」浅红框（数值区固定高度 66px，`overflow-y: auto`）：
+  - 信息行：`已去除 N 个`（红色小字）
+  - 数值区：实时显示去除弹窗选中的号码（两位补零、升序、`, ` 连接）；未去除时显示占位文案「未去除任何号码」（浅红小字）
 - 结果更新规则（实时刷新，每次点击按钮后重算）：
   1. 每个分组行内：选中的按钮号码取**并集**
   2. 不同分组行之间：取**交集**
@@ -65,7 +68,7 @@ number-tool/
   - 第一组：`01开始 ~ 12开始` 共 12 个按钮（6 列网格），点击按组添加/移除其全部号码
   - 第二组：`01 ~ 49` 共 49 个按钮（7 列网格），点击按单个号码添加/移除
 - 底部「清除」按钮：清空弹窗内全部选中（去除集合清空），恢复展示区完整结果
-- 去除逻辑：去除集合（removeSet）实时从基础结果中剔除
+- 去除逻辑：去除集合（removeSet）实时从基础结果中剔除，并同步显示到展示区下方的「已去除号码」框
 
 ### 4.4 分组按钮行总表（自上而下顺序）
 
@@ -179,8 +182,9 @@ number-tool/
 3. **交集注意空框**：空输入框不参与交集（否则永远为空）
 4. **头分组公式防 off-by-one**：必须用 `Math.max(1, h*10)` 到 `h*10+9`，否则 10/20/30/40 会丢失
 5. **去除弹窗**：01开始~12开始按钮复用页面同组数据；01~49 单号按钮；选中同步到 removeSet 实时刷新展示
-6. **展示区固定 180px**：防止内容多少变化导致页面跳动
+6. **展示区固定高度**：结果展示区固定 180px、「已去除号码」框数值区固定 66px（均 `overflow-y: auto` 内部滚动），防止内容多少变化导致页面跳动
 7. **第一个输入框「×」用 visibility 占位**：不用 `hidden`/`display:none`，否则第一行输入框会比其它行宽
+8. **按钮状态样式**：全部 `:hover` 样式包在 `@media (hover: hover)` 内（防止触屏点击后 hover 粘滞）；`button:focus` 去除默认 outline、仅 `:focus-visible` 显示焦点环（防止点击后按钮常驻「被点击」状态）；清空按钮点击后调用 `this.blur()`
 
 ## 7. 样式速查
 
@@ -189,11 +193,67 @@ number-tool/
 - 主色蓝 `#2563eb`（页签激活、分组按钮选中、交集按钮）
 - 分组按钮选中态：蓝底白字；去除弹窗按钮选中态：红底（#dc2626）白字
 - 数值展示：`font-variant-numeric: tabular-nums`，等宽数字对齐
+- 「已去除号码」框：浅红主题（底 #fef2f2、边 #fecaca、字 #b91c1c），与去除按钮红色主题呼应
 
 ## 8. 部署与运行
 
 - 本地：双击 `index.html`（复制功能有 execCommand 降级兜底）；或 `python -m http.server 8123` 后访问 `http://localhost:8123/`
 - 线上：整个 number-tool 目录推到 GitHub 仓库，开启 GitHub Pages（根目录）即可直接访问
+
+### 8.1 线上访问地址
+
+- 在线网址：https://chenwen-sys.github.io/number-tool/
+- 代码仓库：https://github.com/chenwen-sys/number-tool
+- 仓库公开（Public），GitHub Pages 免费版仅支持公开仓库
+
+### 8.2 首次上线流程（已完成，2026-12-07）
+
+1. 本地初始化仓库（在 number-tool 目录内，默认分支 main）：
+
+   ```powershell
+   git init -b main
+   ```
+
+2. 提交全部文件（index.html、README.md、配置.txt）：
+
+   ```powershell
+   git add -A
+   git commit -m "初始化：01-49 数字工具（纯前端单文件应用）"
+   ```
+
+3. 登录 GitHub CLI（浏览器打开 https://github.com/login/device 输入一次性代码授权）：
+
+   ```powershell
+   gh auth login --hostname github.com --git-protocol https --web
+   ```
+
+4. 创建公开仓库并推送（仓库名 number-tool）：
+
+   ```powershell
+   gh repo create number-tool --public --source . --remote origin --push
+   ```
+
+5. 开启 GitHub Pages（main 分支根目录）。两种方式任选：
+   - 网页操作：仓库 Settings → Pages → Source 选 `Deploy from a branch` → main 分支 `/ (root)` → Save
+   - API 方式（请求体 `{"build_type":"legacy","source":{"branch":"main","path":"/"}}`）：
+
+   ```powershell
+   gh api repos/chenwen-sys/number-tool/pages -X POST --input pages-body.json
+   ```
+
+6. 等待 1~2 分钟构建，浏览器访问 https://chenwen-sys.github.io/number-tool/ 验证（HTTP 200）
+
+### 8.3 日常更新流程
+
+修改代码后，在 number-tool 目录执行：
+
+```powershell
+git add -A
+git commit -m "描述本次改动"
+git push
+```
+
+推送后 GitHub Pages 自动重新构建，约 1~2 分钟后线上网址生效。
 
 ## 9. 验收清单（自测用例）
 
@@ -205,7 +265,7 @@ number-tool/
 2. 分组选号：选「大数」+「双数」= 26,28,30,32,34,36,38,40,42,44,46,48
 3. 分组选号：选「03开始」+「04开始」+「大数」+「双数」+「2头」+「4头」= 28, 40（验证头分组公式无 off-by-one）
 4. 单选互斥：大小行点「大数」再点「小数」→ 大数自动取消
-5. 去除弹窗：选「04开始」后展示区立即剔除 04,16,28,40；点「清除」恢复
+5. 去除弹窗：选「04开始」后展示区立即剔除 04,16,28,40，「已去除号码」框同步显示 `04, 16, 28, 40`；点「清除」两者都恢复
 6. 复制按钮：点击变「已复制」1.5 秒后恢复
 7. 清空输入：全部输入框变空、结果区隐藏、行数不变
 8. 第一个输入框无可见「×」；第二行有「×」；两行输入框宽度一致
